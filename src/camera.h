@@ -2,6 +2,7 @@
 #define CAMERA_H
 
 #include "hittable.h"
+#include "material.h"
 
 class camera {
 public:
@@ -34,7 +35,7 @@ private:
     point3 pixel00_loc; // location of pixel P(0,0)
     vec3 pixel_delta_u; // offset to pixel to the right
     vec3 pixel_delta_v; // offset to pixel below
-    double pixel_samples_scale; // color scale factor for a sum of pixel samples
+    double pixel_samples_scale{}; // color scale factor for a sum of pixel samples
 
     void initialize() {
         img_height = static_cast<int>(img_height / aspect_ratio);
@@ -88,8 +89,12 @@ private:
         hit_record rec;
 
         if (world.hit(r, interval(0.00001, infinity), rec)) {
-            vec3 direction = rec.normal + random_unit_vector();
-            return 0.1 * ray_colour(ray(rec.p, direction), max_depth - 1, world);
+            ray scattered;
+            colour attenuation;
+            if (rec.mat->scatter(r, rec, attenuation, scattered)) {
+                return attenuation * ray_colour(scattered, max_depth - 1, world);
+            }
+            return colour(0, 0, 0);
         }
 
         vec3 unit_direction = unit_vector(r.direction());

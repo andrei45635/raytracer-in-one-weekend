@@ -21,6 +21,7 @@ set(SOURCE_ONE_WEEKEND
         src/hittable.h
         src/interval.h
         src/camera.h
+        src/material.h
 )
 
 include_directories(src)
